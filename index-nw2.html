@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hybrid Bounce Effect</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #f0f2f5;
+            /* মোবাইল ব্রাউজারের ডিফল্ট 'Pull-to-refresh' বন্ধ করতে এটি জরুরি */
+            overscroll-behavior-y: none; 
+            overflow-x: hidden;
+        }
+
+        #page-wrapper {
+            transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+            will-change: transform;
+            min-height: 100vh;
+            background: white;
+        }
+
+        .header {
+            padding: 20px;
+            text-align: center;
+            background: #fff;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .content {
+            padding: 20px;
+            height: 1500px; /* স্ক্রল করার জন্য পর্যাপ্ত কন্টেন্ট */
+            background: linear-gradient(to bottom, #ffffff, #e9ecef);
+        }
+
+        .card {
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="page-wrapper">
+        <div class="header">
+            <h2>Universal Bounce UI</h2>
+        </div>
+
+        <div class="content">
+            <div class="card">
+                <h3>Mobile & Desktop Ready</h3>
+                <p>এখন এটি মোবাইল টাচ এবং ডেক্সটপ মাউস—উভয় স্ক্রিনেই কাজ করবে।</p>
+            </div>
+            <p style="text-align: center; color: #888;">Scroll down to the end...</p>
+        </div>
+
+        <footer style="padding: 40px; text-align: center; background: #333; color: white;">
+            Ending of Page
+        </footer>
+    </div>
+
+    <script>
+        const wrapper = document.getElementById('page-wrapper');
+        let startY = 0;
+        let isBouncing = false;
+
+        // --- ডেক্সটপ (Wheel) ইভেন্ট ---
+        window.addEventListener('wheel', (e) => {
+            handleBounce(e.deltaY * 0.4); 
+        }, { passive: false });
+
+        // --- মোবাইল (Touch) ইভেন্ট ---
+        window.addEventListener('touchstart', (e) => {
+            startY = e.touches[0].pageY;
+        }, { passive: true });
+
+        window.addEventListener('touchmove', (e) => {
+            const currentY = e.touches[0].pageY;
+            const diff = startY - currentY; // পজিটিভ মানে নিচের দিকে স্ক্রল
+
+            const scrollY = window.scrollY;
+            const windowHeight = window.innerHeight;
+            const fullHeight = document.documentElement.scrollHeight;
+
+            const isAtTop = scrollY <= 0 && diff < 0;
+            const isAtBottom = (Math.ceil(scrollY + windowHeight) >= fullHeight) && diff > 0;
+
+            if (isAtTop || isAtBottom) {
+                if (e.cancelable) e.preventDefault();
+                handleBounce(diff * 0.5); // টাচ মুভমেন্টের ফোর্স কন্ট্রোল
+            }
+        }, { passive: false });
+
+        // --- কমন বাউন্স ফাংশন ---
+        function handleBounce(delta) {
+            if (isBouncing) return;
+
+            isBouncing = true;
+            wrapper.style.transform = `translateY(${-delta}px)`;
+
+            setTimeout(() => {
+                wrapper.style.transform = `translateY(0px)`;
+                setTimeout(() => {
+                    isBouncing = false;
+                }, 400);
+            }, 100);
+        }
+    </script>
+</body>
+</html>
